@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#246b57">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="후각훈련">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><title>후각훈련 일지</title>
+<style>
+:root{--green:#246b57;--pale:#eaf4ef;--ink:#20312b;--muted:#718078;--line:#e1e9e4;--bg:#f5f8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{background:var(--green);color:white;padding:20px 18px 18px}header h1{font-size:22px;margin:0 0 5px}header p{margin:0;font-size:13px;opacity:.85}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}.tabs{display:flex;gap:7px;margin:0 0 14px}.tabs button{flex:1;border:0;border-radius:12px;padding:12px 5px;background:#e5ece8;color:#426054;font-weight:700}.tabs button.active{background:var(--green);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #163d2b08}
+h2{font-size:17px;margin:0 0 13px}.sub{font-size:12px;color:var(--muted);margin-top:-7px;margin-bottom:12px}
+label{font-size:13px;font-weight:650;display:block;margin-bottom:6px}input,textarea,select{font:inherit;border:1px solid #d6e1da;border-radius:10px;padding:11px;background:white;color:var(--ink);width:100%}
+.datebar{display:flex;gap:10px;align-items:end}.datebar>div{flex:1}
+.session{margin-top:14px}.session h3{font-size:15px;margin:0 0 8px}.scents{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.scent{background:#f7faf8;border:1px solid var(--line);border-radius:11px;padding:8px 4px;text-align:center}.scent b{font-size:12px;display:block;margin-bottom:6px}.scent select{padding:8px 1px;text-align:center;font-size:14px}
+.actions{display:flex;gap:8px;margin-top:14px}.btn{border:0;border-radius:11px;padding:12px 14px;font-weight:750;background:var(--green);color:white;flex:1}.btn.secondary{background:var(--pale);color:var(--green)}.btn.danger{background:#fff0ee;color:#a13b32}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f4f8f5;border-radius:12px;padding:12px}.stat strong{font-size:22px;display:block;color:var(--green)}.stat span{font-size:11px;color:var(--muted)}
+.entry{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.entry:last-child{border:0}.entry strong{font-size:14px}.entry small{display:block;color:var(--muted);margin-top:3px}.pill{font-size:12px;background:var(--pale);color:var(--green);padding:6px 9px;border-radius:20px}
+.barline{display:grid;grid-template-columns:70px 1fr 38px;gap:8px;align-items:center;margin:9px 0;font-size:12px}.bar{height:9px;background:#edf2ef;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:#4b9b7c;border-radius:20px}
+.hidden{display:none}.hint{font-size:12px;color:var(--muted);line-height:1.5}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+@media(max-width:390px){.scents{gap:3px}.scent{padding:7px 2px}.scent b{font-size:11px}.scent select{font-size:13px}}
+</style></head><body>
+<header><h1>🌿 후각훈련 일지</h1><p>매일의 훈련과 향의 변화를 기록하세요</p></header>
+<main>
+<nav class="tabs"><button class="active" data-tab="record">기록하기</button><button data-tab="history">기록보기</button><button data-tab="stats">훈련현황</button></nav>
+<section id="record">
+<div class="card"><div class="datebar"><div><label for="date">훈련 날짜</label><input id="date" type="date"></div><button class="btn secondary" style="flex:0 0 auto" id="today">오늘</button></div>
+<div class="session"><h3>☀️ 오전 훈련</h3><div class="scents" id="am"></div></div>
+<div class="session"><h3>🌙 오후 훈련</h3><div class="scents" id="pm"></div></div>
+<div style="margin-top:15px"><label for="note">메모 (감기, 코세척 등)</label><textarea id="note" rows="2" placeholder="특이사항을 입력하세요"></textarea></div>
+<div class="actions"><button class="btn" id="save">기록 저장</button><button class="btn secondary" id="clear">입력 초기화</button></div>
+<p class="hint">점수 0~3은 기존 엑셀에 기록된 숫자를 그대로 사용합니다. 점수의 의미는 원본 파일에 별도 설명이 없어 숫자로 보존합니다.</p></div>
+</section>
+<section id="history" class="hidden"><div class="card"><h2>📅 날짜별 기록</h2><div class="datebar"><div><label>월 선택</label><input type="month" id="monthFilter"></div><button class="btn secondary" id="allMonth" style="flex:0 0 auto">전체</button></div><div id="entries"></div></div><div class="actions"><button class="btn secondary" id="export">엑셀용 CSV 내보내기</button></div><div class="actions"><button class="btn secondary" id="backup">기록 백업</button><button class="btn secondary" id="restore">기록 불러오기</button><input type="file" id="restoreFile" class="hidden"></div><p class="hint">기록은 이 폰에만 저장됩니다. 가끔 백업해 두세요.</p></section>
+<section id="stats" class="hidden"><div class="card"><h2>📈 훈련 현황</h2><div class="stats"><div class="stat"><strong id="days">0</strong><span>기록한 날짜</span></div><div class="stat"><strong id="sessions">0</strong><span>훈련 세션</span></div><div class="stat"><strong id="avg">-</strong><span>평균 점수</span></div></div></div><div class="card"><h2>향별 평균 점수</h2><div id="scentStats"></div></div><div class="card"><h2>최근 기록</h2><div id="recentStats"></div></div></section>
+</main>
+<script>
+const scents=['장미','유칼립투스','계피','레몬','커피'];
+const initial=[];
+const key='olfactoryTrainingRecordsV1';
+let records;
+try{records=JSON.parse(localStorage.getItem(key))||initial}catch(e){records=initial}
+function persist(){localStorage.setItem(key,JSON.stringify(records))}
+const $=id=>document.getElementById(id);
+function makeInputs(id,values){$(id).innerHTML=scents.map((s,i)=>`<div class="scent"><b>${s}</b><select data-index="${i}"><option value="">-</option>${[0,1,2,3].map(n=>`<option value="${n}" ${values&&values[i]===n?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}
+function readInputs(id){return [...$(id).querySelectorAll('select')].map(x=>x.value===''?null:Number(x.value))}
+function loadDate(){let d=$('date').value,r=records.find(x=>x.date===d);makeInputs('am',r?.am);makeInputs('pm',r?.pm);$('note').value=r?.note||''}
+function score(r){let a=[...(r.am||[]),...(r.pm||[])].filter(v=>v!==null&&v!==undefined&&v!=='');return a.length?a.reduce((x,y)=>x+Number(y),0)/a.length:null}
+function savedDays(){return records.filter(r=>[...(r.am||[]),...(r.pm||[])].some(v=>v!==null&&v!==undefined&&v!==''))}
+$('date').value=new Date().toLocaleDateString('sv-SE');loadDate();
+$('date').addEventListener('change',loadDate);
+$('today').onclick=()=>{$('date').value=new Date().toLocaleDateString('sv-SE');loadDate()};
+$('save').onclick=()=>{let d=$('date').value;if(!d){alert('날짜를 선택하세요.');return}let r={date:d,am:readInputs('am'),pm:readInputs('pm'),note:$('note').value};let i=records.findIndex(x=>x.date===d);if(i>=0)records[i]=r;else records.push(r);records.sort((a,b)=>a.date.localeCompare(b.date));persist();alert('저장했습니다.');renderAll()};
+$('clear').onclick=()=>{makeInputs('am');makeInputs('pm');$('note').value=''};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));['record','history','stats'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.tab));renderAll()});
+function renderHistory(){let m=$('monthFilter').value;let arr=records.filter(r=>!m||r.date.startsWith(m)).slice().sort((a,b)=>b.date.localeCompare(a.date));$('entries').innerHTML=arr.length?arr.map(r=>{let s=score(r);let count=[...r.am,...r.pm].filter(v=>v!==null&&v!==undefined&&v!=='').length;return `<div class="entry"><div><strong>${r.date}</strong><small>오전·오후 입력 ${count}/10${r.note?' · '+esc(r.note):''}</small></div><div style="display:flex;gap:7px;align-items:center"><span class="pill">${s===null?'미기록':'평균 '+s.toFixed(1)}</span><button class="btn secondary edit" data-date="${r.date}" style="flex:0 0 auto;padding:7px 10px">수정</button></div></div>`}).join(''):'<div class="empty">기록이 없습니다.</div>';document.querySelectorAll('.edit').forEach(b=>b.onclick=()=>{document.querySelector('[data-tab="record"]').click();$('date').value=b.dataset.date;loadDate()})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('monthFilter').onchange=renderHistory;$('allMonth').onclick=()=>{$('monthFilter').value='';renderHistory()};
+function renderStats(){let a=savedDays(),vals=a.flatMap(r=>[...r.am,...r.pm].filter(v=>v!==null&&v!==undefined&&v!=='').map(Number));$('days').textContent=a.length;$('sessions').textContent=a.reduce((n,r)=>n+([r.am,r.pm].filter(x=>x.some(v=>v!==null&&v!==undefined&&v!=='')).length),0);$('avg').textContent=vals.length?(vals.reduce((x,y)=>x+y,0)/vals.length).toFixed(2):'-';$('scentStats').innerHTML=scents.map((s,i)=>{let v=a.flatMap(r=>[r.am[i],r.pm[i]]).filter(x=>x!==null&&x!==undefined&&x!=='').map(Number),av=v.length?v.reduce((x,y)=>x+y,0)/v.length:null;return `<div class="barline"><span>${s}</span><div class="bar"><i style="width:${av===null?0:av/3*100}%"></i></div><b>${av===null?'-':av.toFixed(2)}</b></div>`}).join('');$('recentStats').innerHTML=a.slice(-7).reverse().map(r=>`<div class="entry"><strong>${r.date}</strong><span class="pill">${score(r)===null?'-':score(r).toFixed(1)}</span></div>`).join('')||'<div class="empty">아직 기록이 없습니다.</div>'}
+function renderAll(){renderHistory();renderStats()}
+$('export').onclick=()=>{let rows=[['날짜','오전 장미','오전 유칼립투스','오전 계피','오전 레몬','오전 커피','오후 장미','오후 유칼립투스','오후 계피','오후 레몬','오후 커피','메모'],...records.map(r=>[r.date,...r.am,...r.pm,r.note||''])];let csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='후각훈련일지.csv';a.click();URL.revokeObjectURL(url)};
+$('backup').onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='후각훈련기록.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('restore').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let d=JSON.parse(await f.text());const ok=a=>Array.isArray(a)&&a.length===5&&a.every(v=>v===null||[0,1,2,3].includes(v));if(!Array.isArray(d)||!d.every(r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&ok(r.am)&&ok(r.pm)))throw 0;
+const filled=r=>[...r.am,...r.pm].some(v=>v!==null)||!!r.note;let map=new Map(records.map(r=>[r.date,r])),n=0;d.forEach(r=>{let c=map.get(r.date);if(!c||!filled(c)){map.set(r.date,{date:r.date,am:r.am,pm:r.pm,note:r.note||''});n++}});records=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date));persist();loadDate();renderAll();alert(n+'일치 기록을 불러왔습니다. 이미 적어 둔 날짜는 그대로 두었습니다.')}catch(x){alert('기록 파일이 아니거나 읽을 수 없습니다.')}};
+renderAll();
+</script><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+}
+</script>
+</body></html>
